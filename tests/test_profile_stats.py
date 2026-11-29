@@ -45,8 +45,8 @@ class ProfileStatsTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "contributions response"):
             profile.collect_metrics("token", fetch=fetch)
 
-    def test_generated_assets_and_accessible_text_are_idempotent(self):
-        metrics = {"repositories": 6, "stars": 0, "contributions": 29}
+    def test_generated_assets_and_accessible_text_are_idempotent_with_stars(self):
+        metrics = {"repositories": 6, "stars": 3, "contributions": 29}
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "assets").mkdir()
@@ -56,13 +56,44 @@ class ProfileStatsTests(unittest.TestCase):
             text = readme.read_text(encoding="utf-8")
             self.assertTrue(text.startswith("intro\n" + profile.START))
             self.assertTrue(text.endswith(profile.END + "\nprojects\n"))
-            self.assertIn("6 repositories, 0 stars, and 29 contributions", text)
-            for name in ("profile-stats.svg", "profile-stats-mobile.svg"):
+            self.assertIn("6 repositories, 3 stars, and 29 contributions", text)
+            self.assertIn("prefers-color-scheme: dark", text)
+            self.assertIn("prefers-color-scheme: light", text)
+            for name in (
+                "profile-stats-dark.svg",
+                "profile-stats-light.svg",
+                "profile-stats-dark-mobile.svg",
+                "profile-stats-light-mobile.svg",
+            ):
                 svg = (root / "assets" / name).read_text(encoding="utf-8")
                 ET.fromstring(svg)
+                self.assertIn("PUBLIC STARS", svg)
                 self.assertIn("29 public contributions", svg)
                 self.assertIn("prefers-reduced-motion: no-preference", svg)
             self.assertFalse(profile.update_files(root, metrics))
+
+    def test_omits_zero_stars_column_and_alt_phrase(self):
+        metrics = {"repositories": 7, "stars": 0, "contributions": 44}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "assets").mkdir()
+            readme = root / "README.md"
+            readme.write_text("intro\n" + profile.START + "\nold\n" + profile.END + "\nprojects\n", encoding="utf-8")
+            self.assertTrue(profile.update_files(root, metrics))
+            text = readme.read_text(encoding="utf-8")
+            self.assertIn("7 repositories and 44 contributions", text)
+            self.assertNotIn("0 stars", text)
+            for name in (
+                "profile-stats-dark.svg",
+                "profile-stats-light.svg",
+                "profile-stats-dark-mobile.svg",
+                "profile-stats-light-mobile.svg",
+            ):
+                svg = (root / "assets" / name).read_text(encoding="utf-8")
+                ET.fromstring(svg)
+                self.assertNotIn("PUBLIC STARS", svg)
+                self.assertIn("PUBLIC REPOS", svg)
+                self.assertIn("CONTRIBUTIONS", svg)
 
     def test_missing_or_duplicate_markers_are_rejected(self):
         metrics = {"repositories": 6, "stars": 0, "contributions": 29}

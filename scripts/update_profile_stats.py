@@ -18,6 +18,31 @@ ROOT = Path(__file__).resolve().parent.parent
 START = "<!-- profile-stats:start -->"
 END = "<!-- profile-stats:end -->"
 
+THEMES = {
+    "dark": {
+        "bg": "#101214",
+        "border": "#2b3137",
+        "glow": "#e6b22f",
+        "glow_opacity": ".28",
+        "divider": "#8b7650",
+        "divider_opacity": ".35",
+        "value": "#ffd45a",
+        "label": "#e6e1d5",
+        "sub": "#a9a293",
+    },
+    "light": {
+        "bg": "#faf7f0",
+        "border": "#e0d5be",
+        "glow": "#d49a1a",
+        "glow_opacity": ".16",
+        "divider": "#c9b793",
+        "divider_opacity": ".55",
+        "value": "#a87310",
+        "label": "#1f2328",
+        "sub": "#59636e",
+    },
+}
+
 CONTRIBUTIONS_QUERY = """\
 query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
@@ -106,7 +131,10 @@ def collect_metrics(token: str, fetch=github_json, now: dt.datetime | None = Non
     }
 
 
-def render_stats(metrics: dict, *, mobile: bool = False) -> str:
+def render_stats(metrics: dict, *, mobile: bool = False, theme: str = "dark") -> str:
+    if theme not in THEMES:
+        raise ValueError(f"Unknown theme: {theme}")
+    t = THEMES[theme]
     width = 480 if mobile else 1200
     height = 160 if mobile else 180
     value_size = 42 if mobile else 58
@@ -114,32 +142,47 @@ def render_stats(metrics: dict, *, mobile: bool = False) -> str:
     value_y = 69 if mobile else 78
     label_y = 103 if mobile else 118
     sub_y = 127 if mobile else 145
-    xs = [width // 6, width // 2, width * 5 // 6]
-    labels = ["PUBLIC REPOS", "PUBLIC STARS", "CONTRIBUTIONS"]
-    keys = ["repositories", "stars", "contributions"]
+
+    show_stars = metrics["stars"] > 0
+    if show_stars:
+        xs = [width // 6, width // 2, width * 5 // 6]
+        labels = ["PUBLIC REPOS", "PUBLIC STARS", "CONTRIBUTIONS"]
+        keys = ["repositories", "stars", "contributions"]
+        dividers = f"M{width // 3} 31v{height - 62}M{width * 2 // 3} 31v{height - 62}"
+        desc_text = (
+            f"{metrics['repositories']} public repositories, {metrics['stars']} stars on public repositories, "
+            f"and {metrics['contributions']} public contributions in the last 12 months."
+        )
+    else:
+        xs = [width // 4, width * 3 // 4]
+        labels = ["PUBLIC REPOS", "CONTRIBUTIONS"]
+        keys = ["repositories", "contributions"]
+        dividers = f"M{width // 2} 31v{height - 62}"
+        desc_text = (
+            f"{metrics['repositories']} public repositories "
+            f"and {metrics['contributions']} public contributions in the last 12 months."
+        )
+
     chunks = []
     for x, label, key in zip(xs, labels, keys):
         value = f"{metrics[key]:,}"
         chunks.append(
-            f'<text x="{x}" y="{value_y}" text-anchor="middle" fill="#ffd45a" '
+            f'<text x="{x}" y="{value_y}" text-anchor="middle" fill="{t["value"]}" '
             f'font-family="Segoe UI,Arial,sans-serif" font-size="{value_size}" '
             f'font-weight="700">{value}</text>\n'
-            f'<text x="{x}" y="{label_y}" text-anchor="middle" fill="#e6e1d5" '
+            f'<text x="{x}" y="{label_y}" text-anchor="middle" fill="{t["label"]}" '
             f'font-family="Segoe UI,Arial,sans-serif" font-size="{label_size}" '
             f'font-weight="600">{label}</text>'
         )
     chunks.append(
-        f'<text x="{xs[2]}" y="{sub_y}" text-anchor="middle" fill="#a9a293" '
+        f'<text x="{xs[-1]}" y="{sub_y}" text-anchor="middle" fill="{t["sub"]}" '
         f'font-family="Segoe UI,Arial,sans-serif" font-size="{12 if mobile else 16}">PUBLIC · LAST YEAR</text>'
     )
-    description = html.escape(
-        f"{metrics['repositories']} public repositories, {metrics['stars']} stars on public repositories, "
-        f"and {metrics['contributions']} public contributions in the last 12 months."
-    )
+    description = html.escape(desc_text)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">
   <title id="title">Public GitHub activity</title><desc id="desc">{description}</desc>
   <defs>
-    <radialGradient id="glow"><stop stop-color="#e6b22f" stop-opacity=".30"/><stop offset="1" stop-color="#e6b22f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow"><stop stop-color="{t["glow"]}" stop-opacity="{t["glow_opacity"]}"/><stop offset="1" stop-color="{t["glow"]}" stop-opacity="0"/></radialGradient>
     <clipPath id="clip"><rect width="{width}" height="{height}" rx="16"/></clipPath>
   </defs>
   <style>
@@ -147,26 +190,37 @@ def render_stats(metrics: dict, *, mobile: bool = False) -> str:
     @media (prefers-reduced-motion: no-preference){{.glow{{animation:glow 11s ease-in-out infinite}}}}
   </style>
   <g clip-path="url(#clip)">
-    <rect width="{width}" height="{height}" fill="#101110"/>
+    <rect width="{width}" height="{height}" fill="{t["bg"]}"/>
     <ellipse class="glow" cx="{width // 2}" cy="{height + 12}" rx="{width // 3}" ry="{height // 2}" fill="url(#glow)"/>
-    <path d="M{width // 3} 31v{height - 62}M{width * 2 // 3} 31v{height - 62}" stroke="#8b7650" stroke-opacity=".3"/>
+    <path d="{dividers}" stroke="{t["divider"]}" stroke-opacity="{t["divider_opacity"]}"/>
     {''.join(chunks)}
   </g>
+  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="16" fill="none" stroke="{t["border"]}"/>
 </svg>
 '''
 
 
 def stats_block(metrics: dict) -> str:
-    description = html.escape(
-        f"Public GitHub activity: {metrics['repositories']} repositories, "
-        f"{metrics['stars']} stars, and {metrics['contributions']} contributions in the last 12 months. "
-        "Refreshed daily.",
-        quote=True,
-    )
+    if metrics["stars"] > 0:
+        summary = (
+            f"Public GitHub activity: {metrics['repositories']} repositories, "
+            f"{metrics['stars']} stars, and {metrics['contributions']} contributions in the last 12 months. "
+            "Refreshed daily."
+        )
+    else:
+        summary = (
+            f"Public GitHub activity: {metrics['repositories']} repositories "
+            f"and {metrics['contributions']} contributions in the last 12 months. "
+            "Refreshed daily."
+        )
+    description = html.escape(summary, quote=True)
     return (
         '<picture>\n'
-        '  <source media="(max-width: 600px)" srcset="assets/profile-stats-mobile.svg">\n'
-        f'  <img src="assets/profile-stats.svg" alt="{description}">\n'
+        '  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/profile-stats-dark-mobile.svg">\n'
+        '  <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets/profile-stats-light-mobile.svg">\n'
+        '  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-stats-dark.svg">\n'
+        '  <source media="(prefers-color-scheme: light)" srcset="assets/profile-stats-light.svg">\n'
+        f'  <img src="assets/profile-stats-light.svg" alt="{description}">\n'
         '</picture>'
     )
 
@@ -192,10 +246,12 @@ def update_files(root: Path, metrics: dict) -> bool:
     readme_path = root / "README.md"
     updated_readme = update_readme(readme_path.read_text(encoding="utf-8"), metrics)
     assets = root / "assets"
-    desktop = render_stats(metrics)
-    mobile = render_stats(metrics, mobile=True)
-    changed = write_if_changed(assets / "profile-stats.svg", desktop)
-    changed = write_if_changed(assets / "profile-stats-mobile.svg", mobile) or changed
+    changed = False
+    for theme in ("dark", "light"):
+        desktop = render_stats(metrics, theme=theme)
+        mobile = render_stats(metrics, mobile=True, theme=theme)
+        changed = write_if_changed(assets / f"profile-stats-{theme}.svg", desktop) or changed
+        changed = write_if_changed(assets / f"profile-stats-{theme}-mobile.svg", mobile) or changed
     changed = write_if_changed(readme_path, updated_readme) or changed
     return changed
 

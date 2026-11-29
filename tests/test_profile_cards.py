@@ -12,6 +12,16 @@ import update_profile_stats as stats
 
 
 class ProfileCardsTests(unittest.TestCase):
+    def assert_valid_svg(self, rendered: str, filename: str):
+        self.assertEqual(rendered, (ROOT / "assets" / filename).read_text(encoding="utf-8"))
+        root = ET.fromstring(rendered)
+        ids = [node.get("id") for node in root.iter() if node.get("id")]
+        self.assertEqual(len(ids), len(set(ids)), f"{filename}: SVG IDs must not collide")
+        references = re.findall(r"url\(#([^)]+)\)", rendered)
+        self.assertTrue(set(references).issubset(set(ids)), f"{filename}: every gradient reference must resolve")
+        self.assertNotIn("<script", rendered.lower())
+        self.assertNotIn("<image", rendered.lower())
+
     def test_cards_keep_every_skill_accessible(self):
         readme = html.unescape((ROOT / "README.md").read_text(encoding="utf-8"))
         self.assertIn("Skills as text", readme)
@@ -21,20 +31,48 @@ class ProfileCardsTests(unittest.TestCase):
                 for skill, _ in items:
                     self.assertIn(skill, readme)
 
-    def test_generated_cards_are_self_contained_and_reproducible(self):
-        for mobile, filename in ((False, "tech-cards.svg"), (True, "tech-cards-mobile.svg")):
-            with self.subTest(filename=filename):
-                rendered = cards.render_tech_cards(mobile=mobile)
-                self.assertEqual(rendered, (ROOT / "assets" / filename).read_text(encoding="utf-8"))
-                root = ET.fromstring(rendered)
-                ids = [node.get("id") for node in root.iter() if node.get("id")]
-                self.assertEqual(len(ids), len(set(ids)), "SVG IDs must not collide")
-                references = re.findall(r"url\(#([^)]+)\)", rendered)
-                self.assertTrue(set(references).issubset(set(ids)), "Every gradient reference must resolve")
-                self.assertNotIn("<script", rendered.lower())
-                self.assertNotIn("<image", rendered.lower())
-                self.assertIn("Google Apps Script", rendered)
-                self.assertIn("SQL", rendered)
+    def test_generated_assets_are_self_contained_and_reproducible(self):
+        for theme in ("dark", "light"):
+            for mobile in (False, True):
+                suffix = f"{theme}-mobile" if mobile else theme
+                cases = [
+                    (f"profile-banner-{suffix}.svg", cards.render_banner(mobile=mobile, theme=theme)),
+                    (f"selected-work-heading-{suffix}.svg", cards.render_selected_work_heading(mobile=mobile, theme=theme)),
+                    (f"tech-cards-{suffix}.svg", cards.render_tech_cards(mobile=mobile, theme=theme)),
+                    (f"connect-heading-{suffix}.svg", cards.render_connect_heading(mobile=mobile, theme=theme)),
+                    (f"profile-footer-{suffix}.svg", cards.render_footer(mobile=mobile, theme=theme)),
+                ]
+                for filename, rendered in cases:
+                    with self.subTest(filename=filename):
+                        self.assert_valid_svg(rendered, filename)
+            contact_cases = [
+                (f"contact-portfolio-{theme}.svg", cards.render_contact("Portfolio", "See my work and other projects.", "portfolio", theme=theme)),
+                (f"contact-linkedin-{theme}.svg", cards.render_contact("LinkedIn", "Let’s connect.", "linkedin", theme=theme)),
+                (f"contact-email-{theme}.svg", cards.render_contact("Email", "aquinobrianmichael@gmail.com", "email", theme=theme)),
+            ]
+            for filename, rendered in contact_cases:
+                with self.subTest(filename=filename):
+                    self.assert_valid_svg(rendered, filename)
+
+    def test_theme_icon_contrast_colors(self):
+        dark_cards = (ROOT / "assets" / "tech-cards-dark.svg").read_text(encoding="utf-8")
+        light_cards = (ROOT / "assets" / "tech-cards-light.svg").read_text(encoding="utf-8")
+        self.assertIn('fill="#eef1f2"', dark_cards)
+        self.assertNotIn('fill="#eef1f2"', light_cards)
+        self.assertIn('fill="#1f2328"', light_cards)
+        self.assertIn('fill="#087ea4"', light_cards)
+        self.assertIn("Google Apps Script", dark_cards)
+        self.assertIn("Google Apps Script", light_cards)
+        self.assertIn("SQL", dark_cards)
+        self.assertIn("SQL", light_cards)
+
+    def test_readme_referenced_assets_exist(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        refs = re.findall(r'(?:src|srcset)="(assets/[^"]+)"', readme)
+        self.assertTrue(refs, "README should reference local assets")
+        for rel in refs:
+            with self.subTest(asset=rel):
+                self.assertTrue((ROOT / rel).is_file(), f"Missing asset referenced in README: {rel}")
 
     def test_contact_destinations_are_the_verified_ones(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -48,12 +86,11 @@ class ProfileCardsTests(unittest.TestCase):
         updated = stats.update_readme(readme, {"repositories": 7, "stars": 2, "contributions": 31})
         self.assertEqual(readme.split(stats.END, 1)[1], updated.split(stats.END, 1)[1])
 
-    def test_footer_is_reproducible_and_describes_membership(self):
-        for mobile, filename in ((False, "profile-footer.svg"), (True, "profile-footer-mobile.svg")):
-            rendered = cards.render_footer(mobile=mobile)
-            self.assertEqual(rendered, (ROOT / "assets" / filename).read_text(encoding="utf-8"))
-            ET.fromstring(rendered)
-            self.assertIn("YSES RESIDENT MEMBER", rendered)
+    def test_footer_describes_membership(self):
+        for theme in ("dark", "light"):
+            for mobile in (False, True):
+                rendered = cards.render_footer(mobile=mobile, theme=theme)
+                self.assertIn("YSES RESIDENT MEMBER", rendered)
 
 
 if __name__ == "__main__":
