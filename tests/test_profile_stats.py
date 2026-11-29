@@ -59,12 +59,8 @@ class ProfileStatsTests(unittest.TestCase):
             self.assertIn("6 repositories, 3 stars, and 29 contributions", text)
             self.assertIn("prefers-color-scheme: dark", text)
             self.assertIn("prefers-color-scheme: light", text)
-            for name in (
-                "profile-stats-dark.svg",
-                "profile-stats-light.svg",
-                "profile-stats-dark-mobile.svg",
-                "profile-stats-light-mobile.svg",
-            ):
+            self.assertNotIn("max-width", text)
+            for name in ("profile-stats-dark.svg", "profile-stats-light.svg"):
                 svg = (root / "assets" / name).read_text(encoding="utf-8")
                 ET.fromstring(svg)
                 self.assertIn("PUBLIC STARS", svg)
@@ -83,12 +79,7 @@ class ProfileStatsTests(unittest.TestCase):
             text = readme.read_text(encoding="utf-8")
             self.assertIn("7 repositories and 44 contributions", text)
             self.assertNotIn("0 stars", text)
-            for name in (
-                "profile-stats-dark.svg",
-                "profile-stats-light.svg",
-                "profile-stats-dark-mobile.svg",
-                "profile-stats-light-mobile.svg",
-            ):
+            for name in ("profile-stats-dark.svg", "profile-stats-light.svg"):
                 svg = (root / "assets" / name).read_text(encoding="utf-8")
                 ET.fromstring(svg)
                 self.assertNotIn("PUBLIC STARS", svg)

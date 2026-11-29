@@ -1,9 +1,7 @@
 <picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/profile-banner-dark-mobile.svg">
-  <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets/profile-banner-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/profile-banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/profile-banner-light.svg">
-  <img src="assets/profile-banner-light.svg" alt="Brian Aquino — software developer and designer">
+  <img src="assets/profile-banner-light.svg" alt="Brian Aquino — software developer and designer" width="100%">
 </picture>
 
 **UPLB Computer Science** · YSES Resident Member
@@ -12,20 +10,16 @@ I build practical websites and data-backed applications, and explore applied AI.
 
 <!-- profile-stats:start -->
 <picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/profile-stats-dark-mobile.svg">
-  <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets/profile-stats-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/profile-stats-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/profile-stats-light.svg">
-  <img src="assets/profile-stats-light.svg" alt="Public GitHub activity: 7 repositories and 44 contributions in the last 12 months. Refreshed daily.">
+  <img src="assets/profile-stats-light.svg" alt="Public GitHub activity: 7 repositories and 44 contributions in the last 12 months. Refreshed daily." width="100%">
 </picture>
 <!-- profile-stats:end -->
 
 <picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/selected-work-heading-dark-mobile.svg">
-  <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets/selected-work-heading-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/selected-work-heading-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/selected-work-heading-light.svg">
-  <img src="assets/selected-work-heading-light.svg" alt="Selected work">
+  <img src="assets/selected-work-heading-light.svg" alt="Selected work" width="100%">
 </picture>
 
 <table width="100%">
@@ -46,11 +40,9 @@ I build practical websites and data-backed applications, and explore applied AI.
 </table>
 
 <picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/tech-cards-dark-mobile.svg">
-  <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets/tech-cards-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/tech-cards-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/tech-cards-light.svg">
-  <img src="assets/tech-cards-light.svg" alt="Tech stack: Languages — Python, JavaScript, TypeScript, C, Dart, Java, SQL. Web and mobile — React, Vite, HTML, CSS, Flutter. Backend and data — Node.js, Express, Flask, MariaDB, MongoDB, Firebase. Tools — Git, GitHub, Docker, Google Apps Script.">
+  <img src="assets/tech-cards-light.svg" alt="Tech stack: Languages — Python, JavaScript, TypeScript, C, Dart, Java, SQL. Web and mobile — React, Vite, HTML, CSS, Flutter. Backend and data — Node.js, Express, Flask, MariaDB, MongoDB, Firebase. Tools — Git, GitHub, Docker, Google Apps Script." width="100%">
 </picture>
 
 <details>
@@ -62,11 +54,9 @@ I build practical websites and data-backed applications, and explore applied AI.
 </details>
 
 <picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/connect-heading-dark-mobile.svg">
-  <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets/connect-heading-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/connect-heading-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/connect-heading-light.svg">
-  <img src="assets/connect-heading-light.svg" alt="Let's connect">
+  <img src="assets/connect-heading-light.svg" alt="Let's connect" width="100%">
 </picture>
 
 <p align="center">
@@ -94,9 +84,7 @@ I build practical websites and data-backed applications, and explore applied AI.
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/profile-footer-dark-mobile.svg">
-  <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets/profile-footer-light-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/profile-footer-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/profile-footer-light.svg">
-  <img src="assets/profile-footer-light.svg" alt="Software with purpose · UPLB · YSES resident member">
+  <img src="assets/profile-footer-light.svg" alt="Software with purpose · UPLB · YSES resident member" width="100%">
 </picture>

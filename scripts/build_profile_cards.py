@@ -25,16 +25,16 @@ THEMES = {
         "banner_bg": "#0c0d0d",
         "banner_facet_1": "#15130e",
         "banner_facet_2": "#1d180e",
-        "banner_border": "#26241e",
-        "card_bg": "#111518",
-        "card_border": "#2b3137",
+        "banner_border": "none",
+        "card_bg": "#101415",
+        "card_border": "#292e30",
         "name_primary": "#f8f7f1",
         "subtitle": "#d2cdbd",
-        "heading_title": "#e6e8eb",
-        "heading_caption": "#9ca3af",
-        "card_title": "#f3f4f6",
-        "card_text": "#e5e7eb",
-        "card_subtext": "#9ca3af",
+        "heading_title": "#e5e5e2",
+        "heading_caption": "#8f9290",
+        "card_title": "#f2f3f1",
+        "card_text": "#e9eae7",
+        "card_subtext": "#adb0ad",
         "name_accent": "#ffd34e",
         "monogram_bg": "#13120e",
         "monogram_outer_ring": "#a77a27",
@@ -47,17 +47,17 @@ THEMES = {
         "cat_icon_stroke": "#f4d34d",
         "sql_stroke": "#ddb96a",
         "footer_rule": "#bc993e",
-        "footer_primary": "#e0be57",
-        "footer_secondary": "#9ca3af",
+        "footer_primary": "#d6b64e",
+        "footer_secondary": "#a3a5a1",
         "mono_icon_fill": "#eef1f2",
         "mariadb_fill": "#c7a285",
         "react_color": None,
         "portfolio_icon_stroke": "#f2e5b8",
         "email_icon_stroke": "#f1f2f0",
         "glow_inner": "#ffd84d",
-        "glow_inner_opacity": ".50",
+        "glow_inner_opacity": ".54",
         "glow_mid": "#d18a1a",
-        "glow_mid_opacity": ".20",
+        "glow_mid_opacity": ".22",
         "line_start": "#ffdc6b",
         "line_mid": "#ffce42",
         "line_end": "#ffb329",
@@ -228,6 +228,11 @@ def render_banner(*, mobile: bool = False, theme: str = "dark") -> str:
         )
 
     surface_desc = "dark" if theme == "dark" else "warm ivory"
+    border_rect = (
+        f'\n  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="18" fill="none" stroke="{t["banner_border"]}"/>'
+        if t["banner_border"] != "none"
+        else ""
+    )
     return (
         f'{SVG_START.format(width=width, height=height)}\n'
         f'  <title id="title">Brian Aquino</title><desc id="desc">Software developer and designer. An animated gold glow moves gently across a {surface_desc} background.</desc>\n'
@@ -249,8 +254,7 @@ def render_banner(*, mobile: bool = False, theme: str = "dark") -> str:
         f'    {arcs}\n'
         f'    {monogram}\n'
         f'    {title_block}\n'
-        '  </g>\n'
-        f'  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="18" fill="none" stroke="{t["banner_border"]}"/>\n'
+        f'  </g>{border_rect}\n'
         '</svg>\n'
     )
 
@@ -384,18 +388,13 @@ def main() -> None:
     for theme in ("dark", "light"):
         files.update({
             f"profile-banner-{theme}.svg": render_banner(theme=theme),
-            f"profile-banner-{theme}-mobile.svg": render_banner(mobile=True, theme=theme),
             f"selected-work-heading-{theme}.svg": render_selected_work_heading(theme=theme),
-            f"selected-work-heading-{theme}-mobile.svg": render_selected_work_heading(mobile=True, theme=theme),
             f"tech-cards-{theme}.svg": render_tech_cards(theme=theme),
-            f"tech-cards-{theme}-mobile.svg": render_tech_cards(mobile=True, theme=theme),
             f"connect-heading-{theme}.svg": render_connect_heading(theme=theme),
-            f"connect-heading-{theme}-mobile.svg": render_connect_heading(mobile=True, theme=theme),
             f"contact-portfolio-{theme}.svg": render_contact("Portfolio", "See my work and other projects.", "portfolio", theme=theme),
             f"contact-linkedin-{theme}.svg": render_contact("LinkedIn", "Let’s connect.", "linkedin", theme=theme),
             f"contact-email-{theme}.svg": render_contact("Email", "aquinobrianmichael@gmail.com", "email", theme=theme),
             f"profile-footer-{theme}.svg": render_footer(theme=theme),
-            f"profile-footer-{theme}-mobile.svg": render_footer(mobile=True, theme=theme),
         })
     for name, contents in files.items():
         ET.fromstring(contents)

@@ -20,12 +20,12 @@ END = "<!-- profile-stats:end -->"
 
 THEMES = {
     "dark": {
-        "bg": "#101214",
-        "border": "#2b3137",
+        "bg": "#101110",
+        "border": "none",
         "glow": "#e6b22f",
-        "glow_opacity": ".28",
+        "glow_opacity": ".30",
         "divider": "#8b7650",
-        "divider_opacity": ".35",
+        "divider_opacity": ".3",
         "value": "#ffd45a",
         "label": "#e6e1d5",
         "sub": "#a9a293",
@@ -178,6 +178,11 @@ def render_stats(metrics: dict, *, mobile: bool = False, theme: str = "dark") ->
         f'<text x="{xs[-1]}" y="{sub_y}" text-anchor="middle" fill="{t["sub"]}" '
         f'font-family="Segoe UI,Arial,sans-serif" font-size="{12 if mobile else 16}">PUBLIC · LAST YEAR</text>'
     )
+    border_rect = (
+        f'\n  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="16" fill="none" stroke="{t["border"]}"/>'
+        if t["border"] != "none"
+        else ""
+    )
     description = html.escape(desc_text)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc">
   <title id="title">Public GitHub activity</title><desc id="desc">{description}</desc>
@@ -194,8 +199,7 @@ def render_stats(metrics: dict, *, mobile: bool = False, theme: str = "dark") ->
     <ellipse class="glow" cx="{width // 2}" cy="{height + 12}" rx="{width // 3}" ry="{height // 2}" fill="url(#glow)"/>
     <path d="{dividers}" stroke="{t["divider"]}" stroke-opacity="{t["divider_opacity"]}"/>
     {''.join(chunks)}
-  </g>
-  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="16" fill="none" stroke="{t["border"]}"/>
+  </g>{border_rect}
 </svg>
 '''
 
@@ -216,11 +220,9 @@ def stats_block(metrics: dict) -> str:
     description = html.escape(summary, quote=True)
     return (
         '<picture>\n'
-        '  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/profile-stats-dark-mobile.svg">\n'
-        '  <source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets/profile-stats-light-mobile.svg">\n'
         '  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-stats-dark.svg">\n'
         '  <source media="(prefers-color-scheme: light)" srcset="assets/profile-stats-light.svg">\n'
-        f'  <img src="assets/profile-stats-light.svg" alt="{description}">\n'
+        f'  <img src="assets/profile-stats-light.svg" alt="{description}" width="100%">\n'
         '</picture>'
     )
 
@@ -249,9 +251,7 @@ def update_files(root: Path, metrics: dict) -> bool:
     changed = False
     for theme in ("dark", "light"):
         desktop = render_stats(metrics, theme=theme)
-        mobile = render_stats(metrics, mobile=True, theme=theme)
         changed = write_if_changed(assets / f"profile-stats-{theme}.svg", desktop) or changed
-        changed = write_if_changed(assets / f"profile-stats-{theme}-mobile.svg", mobile) or changed
     changed = write_if_changed(readme_path, updated_readme) or changed
     return changed
 

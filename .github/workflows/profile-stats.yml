@@ -33,12 +33,12 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if git diff --quiet -- README.md assets/profile-stats-dark.svg assets/profile-stats-light.svg assets/profile-stats-dark-mobile.svg assets/profile-stats-light-mobile.svg; then
+          if git diff --quiet -- README.md assets/profile-stats-dark.svg assets/profile-stats-light.svg; then
             echo 'Statistics have not changed.'
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add README.md assets/profile-stats-dark.svg assets/profile-stats-light.svg assets/profile-stats-dark-mobile.svg assets/profile-stats-light-mobile.svg
+          git add README.md assets/profile-stats-dark.svg assets/profile-stats-light.svg
           git commit -m 'Refresh public profile statistics'
           git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"

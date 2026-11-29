@@ -33,26 +33,28 @@ class ProfileCardsTests(unittest.TestCase):
 
     def test_generated_assets_are_self_contained_and_reproducible(self):
         for theme in ("dark", "light"):
-            for mobile in (False, True):
-                suffix = f"{theme}-mobile" if mobile else theme
-                cases = [
-                    (f"profile-banner-{suffix}.svg", cards.render_banner(mobile=mobile, theme=theme)),
-                    (f"selected-work-heading-{suffix}.svg", cards.render_selected_work_heading(mobile=mobile, theme=theme)),
-                    (f"tech-cards-{suffix}.svg", cards.render_tech_cards(mobile=mobile, theme=theme)),
-                    (f"connect-heading-{suffix}.svg", cards.render_connect_heading(mobile=mobile, theme=theme)),
-                    (f"profile-footer-{suffix}.svg", cards.render_footer(mobile=mobile, theme=theme)),
-                ]
-                for filename, rendered in cases:
-                    with self.subTest(filename=filename):
-                        self.assert_valid_svg(rendered, filename)
-            contact_cases = [
+            cases = [
+                (f"profile-banner-{theme}.svg", cards.render_banner(theme=theme)),
+                (f"selected-work-heading-{theme}.svg", cards.render_selected_work_heading(theme=theme)),
+                (f"tech-cards-{theme}.svg", cards.render_tech_cards(theme=theme)),
+                (f"connect-heading-{theme}.svg", cards.render_connect_heading(theme=theme)),
                 (f"contact-portfolio-{theme}.svg", cards.render_contact("Portfolio", "See my work and other projects.", "portfolio", theme=theme)),
                 (f"contact-linkedin-{theme}.svg", cards.render_contact("LinkedIn", "Let’s connect.", "linkedin", theme=theme)),
                 (f"contact-email-{theme}.svg", cards.render_contact("Email", "aquinobrianmichael@gmail.com", "email", theme=theme)),
+                (f"profile-footer-{theme}.svg", cards.render_footer(theme=theme)),
             ]
-            for filename, rendered in contact_cases:
+            for filename, rendered in cases:
                 with self.subTest(filename=filename):
                     self.assert_valid_svg(rendered, filename)
+
+    def test_readme_avoids_compound_theme_width_media_queries(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for media_attr in re.findall(r'<source[^>]+media="([^"]+)"', readme):
+            with self.subTest(media=media_attr):
+                self.assertFalse(
+                    "prefers-color-scheme" in media_attr and "max-width" in media_attr,
+                    "GitHub's theme switcher strips max-width from compound prefers-color-scheme queries",
+                )
 
     def test_theme_icon_contrast_colors(self):
         dark_cards = (ROOT / "assets" / "tech-cards-dark.svg").read_text(encoding="utf-8")
@@ -88,9 +90,8 @@ class ProfileCardsTests(unittest.TestCase):
 
     def test_footer_describes_membership(self):
         for theme in ("dark", "light"):
-            for mobile in (False, True):
-                rendered = cards.render_footer(mobile=mobile, theme=theme)
-                self.assertIn("YSES RESIDENT MEMBER", rendered)
+            rendered = cards.render_footer(theme=theme)
+            self.assertIn("YSES RESIDENT MEMBER", rendered)
 
 
 if __name__ == "__main__":
