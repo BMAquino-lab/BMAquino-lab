@@ -12,7 +12,7 @@ I build practical websites and data-backed applications, and explore applied AI.
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/profile-stats-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/profile-stats-light.svg">
-  <img src="assets/profile-stats-light.svg" alt="Public GitHub activity: 7 repositories and 44 contributions in the last 12 months. Refreshed daily." width="100%">
+  <img src="assets/profile-stats-light.svg" alt="Public GitHub activity: 7 repositories and 52 contributions in the last 12 months. Refreshed daily." width="100%">
 </picture>
 <!-- profile-stats:end -->
 
